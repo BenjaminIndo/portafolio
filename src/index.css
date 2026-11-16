@@ -373,6 +373,316 @@ p {
   color: var(--accent);
 }
 
+/* Experiencia: estilo minimalista tipo Gran Turismo (líneas finas, mono, numerales grandes) */
+.gt {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.gt-etiqueta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+
+.gt-rol {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.gt .place {
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+
+.gt .cards {
+  gap: 0;
+  margin-top: 1.75rem;
+}
+
+.gt .card {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(2px);
+  padding: 1.1rem 0;
+}
+
+.gt .card:hover {
+  border-top-color: var(--accent);
+}
+
+/* Proyectos: órbita de tarjetas */
+.orbita {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.orbita-textos {
+  display: grid;
+}
+
+/* todos los detalles en la misma celda: el bloque mide lo del más largo y nada salta */
+.orbita-texto {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.4s;
+}
+
+.orbita-texto.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.12s, 0.12s, 0s;
+}
+
+.orbita-texto .gt-rol a {
+  text-decoration: none;
+}
+
+.orbita-texto .gt-rol a:hover {
+  color: var(--accent);
+}
+
+.orbita-desc {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-top: 0.75rem;
+}
+
+.orbita-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.orbita-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.orbita-controles .gt-etiqueta {
+  margin: 0;
+  min-width: 4.5rem;
+  text-align: center;
+}
+
+.orbita-anillo {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.orbita-guia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbita-guia circle {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.orbita-marcas {
+  stroke-dasharray: 0.6 3.4;
+  stroke-width: 3 !important;
+  opacity: 0.55;
+}
+
+.orbita-centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.orbita-centro span {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.orbita-centro small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.orbita-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7.5rem;
+  height: 5.6rem;
+  padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  cursor: pointer;
+  will-change: transform;
+}
+
+.orbita-card.activa {
+  border-color: var(--accent);
+}
+
+.orbita-idx,
+.orbita-anio {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.orbita-nombre {
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .orbita {
+    grid-template-columns: 1fr;
+  }
+  .orbita-lado {
+    order: -1;
+  }
+  .orbita-anillo {
+    max-width: 340px;
+  }
+}
+
+/* Experiencia: selector de empresas */
+.exp-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.exp-tab {
+  position: relative;
+  overflow: clip;
+  min-height: 9.5rem;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elev) 80%, transparent);
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.exp-tab:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+
+.exp-tab:active {
+  transform: scale(0.985);
+}
+
+.exp-tab.activa {
+  border-color: var(--accent);
+  background: var(--bg-elev);
+}
+
+.exp-tab > :not(.exp-fantasma) {
+  position: relative;
+}
+
+.exp-tab .orbita-idx {
+  position: absolute;
+  top: 1rem;
+  left: 1.1rem;
+}
+
+.exp-fantasma {
+  position: absolute;
+  right: 0.6rem;
+  top: -0.4rem;
+  font-family: var(--serif);
+  font-size: 6.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border);
+  pointer-events: none;
+  transition: -webkit-text-stroke-color 0.3s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.exp-tab.activa .exp-fantasma {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  transform: translateY(0.35rem);
+}
+
+.exp-lugar {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.exp-rol {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.exp-detalle {
+  margin-top: 1.5rem;
+  animation: aparecer 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.exp-desc {
+  margin-top: 0.75rem;
+}
+
 /* Docencia */
 .list {
   list-style: none;
@@ -438,6 +748,22 @@ p {
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.footer-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+}
+
+/* Acuario ASCII de fondo */
+.acuario {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
 }
 
 :focus-visible {

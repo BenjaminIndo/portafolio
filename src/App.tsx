@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { docencia, experiencia, habilidades, perfil, proyectos, type Item } from './data'
-import { GitHubIcon, LinkedInIcon, MailIcon, MoonIcon, SunIcon, DownloadIcon } from './icons'
+import Acuario from './Acuario'
+import Orbita from './Orbita'
+import SelectorExp from './SelectorExp'
+import { alternarFeedback, feedback, useFeedbackActivo } from './feedback'
+import { GitHubIcon, LinkedInIcon, MailIcon, MoonIcon, SunIcon, DownloadIcon, SoundOnIcon, SoundOffIcon } from './icons'
 
 type Tema = 'light' | 'dark'
 
@@ -81,6 +85,7 @@ const idsSecciones = secciones.map((s) => s.id)
 function Header() {
   const [tema, alternar] = useTema()
   const activa = useSeccionActiva(idsSecciones)
+  const sonido = useFeedbackActivo()
   return (
     <header className="header">
       <div className="header-inner">
@@ -101,7 +106,19 @@ function Header() {
         </nav>
         <button
           className="icon-btn"
-          onClick={alternar}
+          onClick={alternarFeedback}
+          aria-label={sonido ? 'Silenciar sonidos y vibración' : 'Activar sonidos y vibración'}
+          aria-pressed={sonido}
+          title={sonido ? 'Sonido activado' : 'Sonido desactivado'}
+        >
+          {sonido ? <SoundOnIcon /> : <SoundOffIcon />}
+        </button>
+        <button
+          className="icon-btn"
+          onClick={() => {
+            feedback('tick', 8)
+            alternar()
+          }}
           aria-label={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
           title={tema === 'dark' ? 'Modo claro' : 'Modo oscuro'}
         >
@@ -131,7 +148,7 @@ function Tags({ tags }: { tags: string[] }) {
   )
 }
 
-function Tarjeta({ item, meta }: { item: Item; meta?: string }) {
+function Tarjeta({ item, meta, animada = true }: { item: Item; meta?: string; animada?: boolean }) {
   const titulo = item.link ? (
     <a href={item.link} target="_blank" rel="noreferrer">
       {item.nombre} ↗
@@ -140,7 +157,7 @@ function Tarjeta({ item, meta }: { item: Item; meta?: string }) {
     item.nombre
   )
   return (
-    <article className="card reveal">
+    <article className={animada ? 'card reveal' : 'card'}>
       <div className="card-head">
         <h4>{titulo}</h4>
         {meta && <span className="meta">{meta}</span>}
@@ -183,40 +200,20 @@ export default function App() {
   useReveal()
   return (
     <>
+      <Acuario />
       <Header />
       <main className="container">
         <Hero />
 
         <Seccion id="experiencia" titulo="Experiencia">
-          <ol className="timeline">
-            {experiencia.map((e) => (
-              <li key={e.rol + e.lugar} className="timeline-item">
-                <div className="reveal">
-                  <div className="timeline-head">
-                    <h3>{e.rol}</h3>
-                    <span className="meta">{e.periodo}</span>
-                  </div>
-                  <p className="place">{e.lugar}</p>
-                  {e.descripcion && <p>{e.descripcion}</p>}
-                </div>
-                {e.items.length > 0 && (
-                  <div className="cards">
-                    {e.items.map((i) => (
-                      <Tarjeta key={i.nombre} item={i} />
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
+          <SelectorExp
+            experiencia={experiencia}
+            renderItem={(i) => <Tarjeta key={i.nombre} item={i} animada={false} />}
+          />
         </Seccion>
 
         <Seccion id="proyectos" titulo="Proyectos">
-          <div className="cards">
-            {proyectos.map((p) => (
-              <Tarjeta key={p.nombre} item={p} meta={p.año} />
-            ))}
-          </div>
+          <Orbita proyectos={proyectos} />
         </Seccion>
 
         <Seccion id="docencia" titulo="Docencia">
@@ -265,6 +262,7 @@ export default function App() {
       </main>
       <footer className="footer">
         © {new Date().getFullYear()} {perfil.nombre} · {perfil.ubicacion}
+        <span className="footer-hint">Haz clic en cualquier parte para darles de comer a los peces 🐟</span>
       </footer>
     </>
   )
