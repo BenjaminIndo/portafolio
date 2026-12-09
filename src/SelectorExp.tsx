@@ -67,7 +67,7 @@ export default function SelectorExp({
       </div>
 
       <div key={activo} id="exp-panel" role="tabpanel" aria-labelledby={`exp-tab-${activo}`} className="exp-detalle gt">
-        <p className="gt-etiqueta">Lo que hice · {e.items.length ? `${e.items.length} proyectos` : 'Backend y cloud'}</p>
+        <p className="gt-etiqueta">Lo que hice · {e.etiqueta ?? `${e.items.length} proyectos`}</p>
         {e.descripcion && <p className="exp-desc">{e.descripcion}</p>}
         {e.items.length > 0 && <div className="cards">{e.items.map((i) => renderItem(i))}</div>}
       </div>

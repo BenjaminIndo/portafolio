@@ -242,12 +242,14 @@ export default function App() {
           <Orbita proyectos={proyectos} />
         </Seccion>
 
-        <Seccion id="docencia" titulo="Docencia">
+        <Seccion id="docencia" titulo="Docencia y liderazgo">
           <ul className="list">
             {docencia.map((d) => (
               <li key={d.curso} className="reveal">
                 <div className="timeline-head">
-                  <h3>Ayudante · {d.curso}</h3>
+                  <h3>
+                    {d.rol ?? 'Ayudante'} · {d.curso}
+                  </h3>
                   <span className="meta">{d.periodo}</span>
                 </div>
                 <p>{d.descripcion}</p>
@@ -271,7 +273,7 @@ export default function App() {
 
         <Seccion id="contacto" titulo="Contacto">
           <p className="lead reveal">
-            Busco oportunidades en desarrollo backend e IA aplicada. Si te interesa conversar, escríbeme.
+            Busco oportunidades en gestión de proyectos de software, desarrollo backend e IA aplicada. Si te interesa conversar, escríbeme.
           </p>
           <a className="mail-link reveal" href={`mailto:${perfil.correo}`}>
             {perfil.correo}
