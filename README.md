@@ -21,10 +21,10 @@ npm run dev
 npm run build
 ```
 
-Luego sube el **contenido** de `dist/` a tu carpeta `public_html` del DCC (la misma que usas hoy), por ejemplo:
+Luego sube el **contenido** de `dist/` a tu carpeta `public_www` del DCC (la misma que usas hoy), por ejemplo:
 
 ```bash
-scp -r dist/* bindo@<servidor-dcc>:~/public_html/
+scp -r dist/* bindo@anakena.dcc.uchile.cl:~/public_www/
 ```
 
 El build usa rutas relativas (`base: './'`), así que funciona bajo `/~bindo/` sin configuración extra.
