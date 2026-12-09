@@ -9,8 +9,26 @@ import { Howl } from 'howler'
 
 type Nombre = 'tick' | 'mover' | 'plop'
 
-const VOLUMEN: Record<Nombre, number> = { tick: 0.35, mover: 0.3, plop: 0.4 }
+const VOLUMEN: Record<Nombre, number> = { tick: 0.28, mover: 0.34, plop: 0.4 }
 const sonidos: Partial<Record<Nombre, Howl>> = {}
+
+// Escala pentatónica (Re mayor): cualquier orden de notas suena bien. Cada avance toca un grado
+// vecino del anterior, como una melodía que se va armando sola al usar la página.
+const PENTATONICA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2]
+let grado = 2
+let sentido = 1
+function siguienteNota() {
+  if (Math.random() < 0.3) sentido = -sentido
+  grado += sentido * (Math.random() < 0.25 ? 2 : 1)
+  if (grado > PENTATONICA.length - 1) {
+    grado = PENTATONICA.length - 1
+    sentido = -1
+  } else if (grado < 0) {
+    grado = 0
+    sentido = 1
+  }
+  return PENTATONICA[grado]
+}
 
 let activo = true
 try {
@@ -32,8 +50,15 @@ function sonido(nombre: Nombre) {
 
 export function feedback(nombre: Nombre, vibrarMs = 0) {
   if (!activo) return
-  sonido(nombre).play()
-  if (vibrarMs && typeof navigator.vibrate === 'function') navigator.vibrate(vibrarMs)
+  const s = sonido(nombre)
+  const id = s.play()
+  if (nombre === 'mover') s.rate(siguienteNota(), id)
+  else if (nombre === 'tick') s.rate(PENTATONICA[Math.floor(Math.random() * 4)], id)
+  else s.rate(0.92 + Math.random() * 0.16, id)
+  // la vibración solo se permite después de un toque real del usuario
+  if (vibrarMs && typeof navigator.vibrate === 'function' && navigator.userActivation?.hasBeenActive !== false) {
+    navigator.vibrate(vibrarMs)
+  }
 }
 
 export function alternarFeedback() {

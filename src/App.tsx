@@ -80,6 +80,31 @@ function useReveal() {
   }, [])
 }
 
+// Las tarjetas siguen al cursor: un resplandor que se desplaza y una leve inclinación 3D.
+function useCursorVivo() {
+  useEffect(() => {
+    if (window.matchMedia('(hover: none)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let actual: HTMLElement | null = null
+    const limpiar = (el: HTMLElement) => ['--mx', '--my', '--rx', '--ry'].forEach((v) => el.style.removeProperty(v))
+    const mover = (e: PointerEvent) => {
+      const el = (e.target as Element).closest<HTMLElement>('.card, .exp-tab')
+      if (actual && actual !== el) limpiar(actual)
+      actual = el
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width
+      const y = (e.clientY - r.top) / r.height
+      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
+      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
+      el.style.setProperty('--ry', `${((x - 0.5) * 7).toFixed(2)}deg`)
+      el.style.setProperty('--rx', `${((0.5 - y) * 5).toFixed(2)}deg`)
+    }
+    document.addEventListener('pointermove', mover, { passive: true })
+    return () => document.removeEventListener('pointermove', mover)
+  }, [])
+}
+
 const idsSecciones = secciones.map((s) => s.id)
 
 function Header() {
@@ -198,6 +223,7 @@ function Hero() {
 
 export default function App() {
   useReveal()
+  useCursorVivo()
   return (
     <>
       <Acuario />
@@ -262,7 +288,7 @@ export default function App() {
       </main>
       <footer className="footer">
         © {new Date().getFullYear()} {perfil.nombre} · {perfil.ubicacion}
-        <span className="footer-hint">Haz clic en cualquier parte para darles de comer a los peces 🐟</span>
+        <span className="footer-hint">Haz clic para dar de comer a los peces 🐟 · tócalos para saber qué koi son · acerca el cursor y se asoman</span>
       </footer>
     </>
   )

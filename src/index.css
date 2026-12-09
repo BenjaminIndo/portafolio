@@ -787,6 +787,22 @@ p {
   }
 }
 
+/* Interacción con el cursor: resplandor que sigue al mouse e inclinación suave */
+.card:hover,
+.exp-tab:hover {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    var(--bg-elev);
+}
+
+.exp-tab:hover {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.exp-tab:active {
+  transform: perspective(700px) scale(0.985);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

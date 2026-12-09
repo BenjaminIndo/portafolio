@@ -17,7 +17,7 @@ import { feedback } from './feedback'
 
 type Rgb = [number, number, number]
 
-type Variante = { base: Rgb; parche: Rgb; umbral: number; oscuro?: Rgb }
+type Variante = { nombre: string; base: Rgb; parche: Rgb; umbral: number; oscuro?: Rgb }
 
 type Koi = {
   x: number
@@ -35,7 +35,12 @@ type Koi = {
   amp: number
   siguienteBocado: number
   ultimaEstela: number
+  susto: number // segundos que le quedan huyendo de un clic
+  sx: number
+  sy: number
 }
+
+type Etiqueta = { e: Koi; texto: string; edad: number }
 
 type Comida = { x: number; y: number; vx: number; vy: number; edad: number; vida: number; tono: number; comida?: boolean }
 type Onda = { x: number; y: number; edad: number; dur: number; maxR: number; color: Rgb }
@@ -52,11 +57,11 @@ const ESTELA = '~-~='
 const BLANCO: Rgb = [240, 244, 255]
 
 const VARIANTES: Variante[] = [
-  { base: [236, 232, 226], parche: [214, 48, 36], umbral: 0.5 },
-  { base: [236, 232, 226], parche: [205, 45, 35], umbral: 0.55, oscuro: [30, 30, 34] },
-  { base: [244, 196, 44], parche: [250, 150, 30], umbral: 0.72 },
-  { base: [240, 118, 38], parche: [255, 172, 72], umbral: 0.68 },
-  { base: [214, 220, 228], parche: [176, 186, 202], umbral: 0.6 },
+  { nombre: 'Kohaku', base: [236, 232, 226], parche: [214, 48, 36], umbral: 0.5 },
+  { nombre: 'Sanke', base: [236, 232, 226], parche: [205, 45, 35], umbral: 0.55, oscuro: [30, 30, 34] },
+  { nombre: 'Yamabuki Ogon', base: [244, 196, 44], parche: [250, 150, 30], umbral: 0.72 },
+  { nombre: 'Orenji Ogon', base: [240, 118, 38], parche: [255, 172, 72], umbral: 0.68 },
+  { nombre: 'Platinum Ogon', base: [214, 220, 228], parche: [176, 186, 202], umbral: 0.6 },
 ]
 
 const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x)
@@ -155,6 +160,8 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
   const entes: Koi[] = []
   const comidas: Comida[] = []
   const ondas: Onda[] = []
+  const etiquetas: Etiqueta[] = []
+  const puntero = { x: 0, y: 0, t: -1e9, v: 0, ultimaOnda: 0 } // cursor (solo mouse/lápiz)
   let semillaN = 1
   let tiempo = 0
   let ultimo = 0
@@ -180,6 +187,9 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
       amp: 0,
       siguienteBocado: 0,
       ultimaEstela: -1,
+      susto: 0,
+      sx: 0,
+      sy: 0,
     }
   }
 
@@ -222,6 +232,9 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
     for (let i = comidas.length - 1; i >= 0; i--) if (comidas[i].edad > comidas[i].vida || comidas[i].comida) comidas.splice(i, 1)
     for (const o of ondas) o.edad += dt
     while (ondas.length && ondas[0].edad > ondas[0].dur) ondas.shift()
+    for (const l of etiquetas) l.edad += dt
+    while (etiquetas.length && etiquetas[0].edad > 1.8) etiquetas.shift()
+    const punteroVivo = performance.now() - puntero.t < 1500
 
     const alcance = ALCANCE * dpr
     for (const e of entes) {
@@ -240,6 +253,37 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
       let boost = 1
       let giroMul = 1
       let apiñado = 1.6
+
+      if (e.susto > 0) {
+        // asustado por un clic: sale disparado, lejos del punto tocado
+        e.susto -= dt
+        const ax = e.x - e.sx
+        const ay = e.y - e.sy
+        const d = Math.hypot(ax, ay) || 1
+        const f = Math.min(1, e.susto)
+        dx += (ax / d) * 5 * f
+        dy += (ay / d) * 5 * f
+        boost *= 1 + 2.6 * f
+        giroMul *= 2.5
+      } else if (punteroVivo && !comidas.length) {
+        // el cursor: si se mueve tranquilo, los peces se acercan curiosos; si es brusco, se alejan
+        const px = puntero.x - e.x
+        const py = puntero.y - e.y
+        const d = Math.hypot(px, py)
+        const lim = ALCANCE * dpr * 1.1
+        if (d > 0 && d < lim) {
+          if (puntero.v > 900) {
+            dx -= (px / d) * 3
+            dy -= (py / d) * 3
+            boost *= 1.8
+            giroMul *= 2
+          } else if (d > 5 * k * celda) {
+            const w = (1 - d / lim) * 1.6
+            dx += (px / d) * w
+            dy += (py / d) * w
+          }
+        }
+      }
 
       // comida más cercana dentro del alcance: nadar hacia ella
       if (comidas.length) {
@@ -448,6 +492,14 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
         ctx!.fillText('~', i * celda + mitad, j * celda + mitad)
       }
     }
+
+    // nombre del koi tocado
+    ctx!.font = `600 ${Math.round(11 * dpr)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
+    for (const l of etiquetas) {
+      const a = clamp(Math.min(l.edad / 0.15, (1.8 - l.edad) / 0.5), 0, 1)
+      ctx!.fillStyle = claro ? `rgba(29,29,27,${a.toFixed(3)})` : `rgba(236,235,230,${a.toFixed(3)})`
+      ctx!.fillText(l.texto.toUpperCase(), l.e.x, l.e.y - RADIO * escalaDe(l.e) * celda * 0.6)
+    }
   }
 
   function bucle(ahora: number) {
@@ -462,9 +514,32 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
     if (!animar) return
     if ((ev.target as Element | null)?.closest('a, button, input, textarea, select, summary')) return
     if (window.getSelection()?.toString()) return
-    feedback('plop', 8)
     const x = ev.clientX * dpr
     const y = ev.clientY * dpr
+
+    // ¿tocaste un pez? se asusta y muestra qué koi es
+    for (const e of entes.slice().sort((a, b) => b.z - a.z)) {
+      const k = escalaDe(e)
+      const dx = x / celda - e.x / celda
+      const dy = y / celda - e.y / celda
+      const cs = Math.cos(e.rumbo)
+      const sn = Math.sin(e.rumbo)
+      const u = (dx * cs + dy * sn) / k
+      const v = (-dx * sn + dy * cs) / k
+      const tocado = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => muestrear(u + a, v + b, e))
+      if (tocado) {
+        e.susto = 1.4
+        e.sx = x
+        e.sy = y
+        etiquetas.push({ e, texto: e.pal.nombre, edad: 0 })
+        while (etiquetas.length > 6) etiquetas.shift()
+        ondas.push({ x, y, edad: 0, dur: 0.7, maxR: 3, color: [150, 185, 220] })
+        feedback('tick', 12)
+        return
+      }
+    }
+
+    feedback('plop', 8)
     const n = 6 + ((Math.random() * 4) | 0)
     for (let i = 0; i < n; i++) {
       const a = rand(0, TAU)
@@ -474,6 +549,23 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
     }
     while (comidas.length > 80) comidas.shift()
     ondas.push({ x, y, edad: 0, dur: 1.3, maxR: 7, color: [150, 185, 220] })
+  }
+
+  function alMoverPuntero(ev: PointerEvent) {
+    if (!animar || ev.pointerType === 'touch') return
+    const ahora = performance.now()
+    const x = ev.clientX * dpr
+    const y = ev.clientY * dpr
+    const v = puntero.t > 0 ? (Math.hypot(x - puntero.x, y - puntero.y) / Math.max(8, ahora - puntero.t)) * 1000 : 0
+    puntero.v = lerp(puntero.v, v, 0.35)
+    puntero.x = x
+    puntero.y = y
+    puntero.t = ahora
+    // un cursor que se mueve deja ondas en el agua
+    if (puntero.v > 350 && ahora - puntero.ultimaOnda > 260) {
+      puntero.ultimaOnda = ahora
+      ondas.push({ x, y, edad: 0, dur: 0.7, maxR: 2.6, color: [150, 185, 220] })
+    }
   }
 
   redimensionar()
@@ -494,10 +586,12 @@ function iniciar(canvas: HTMLCanvasElement, animar: boolean) {
   }
   window.addEventListener('resize', alRedimensionar)
   window.addEventListener('click', alHacerClic)
+  window.addEventListener('pointermove', alMoverPuntero, { passive: true })
   return () => {
     cancelAnimationFrame(raf)
     window.removeEventListener('resize', alRedimensionar)
     window.removeEventListener('click', alHacerClic)
+    window.removeEventListener('pointermove', alMoverPuntero)
   }
 }
 
